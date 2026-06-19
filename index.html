@@ -16,7 +16,21 @@
             transform: translateY(-8px);
             box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
         }
-        /* Убраны стили модального окна */
+        .modal-img {
+            max-height: 85vh;
+            max-width: 100vw;
+            width: auto;
+            height: auto;
+        }
+        #modal {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        #modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
         @keyframes float {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-10px); }
@@ -142,7 +156,16 @@
         </div>
     </section>
 
-    <!-- Модальное окно удалено, просмотр осуществляется на отдельной вкладке FastPic -->
+    <!-- Modal -->
+    <div id="modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90" onclick="closeModal()">
+        <button class="absolute top-3 right-3 sm:top-5 sm:right-5 text-white/70 hover:text-white text-3xl sm:text-4xl leading-none z-10 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-colors" onclick="closeModal()">&times;</button>
+        <button class="absolute top-1/2 -translate-y-1/2 left-2 sm:left-4 text-white/70 hover:text-white text-3xl sm:text-4xl z-10 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-colors" id="prevBtn" onclick="navigate(-1); event.stopPropagation();">‹</button>
+        <button class="absolute top-1/2 -translate-y-1/2 right-2 sm:right-4 text-white/70 hover:text-white text-3xl sm:text-4xl z-10 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-colors" id="nextBtn" onclick="navigate(1); event.stopPropagation();">›</button>
+        <div class="relative w-full max-w-4xl max-h-[90vh] flex items-center justify-center mx-2 sm:mx-4" onclick="event.stopPropagation();">
+            <img id="modalImage" class="modal-img rounded-2xl shadow-2xl w-full h-auto max-h-[85vh] object-contain" style="display:none;" alt="Достижение">
+            <div id="modalLoading" class="text-white text-base sm:text-lg">Загрузка...</div>
+        </div>
+    </div>
 
     <!-- Footer -->
     <footer class="py-10 px-4 bg-gray-900 border-t border-gray-800/50">
@@ -153,20 +176,25 @@
     </footer>
 
     <script>
-        // ===== ДАННЫЕ О ДОСТИЖЕНИЯХ =====
-        // Изображения загружены на fastpic.org (прямые ссылки на страницу просмотра)
+        // ============================================================
+        // ПОРТФОЛИО — ИЗОБРАЖЕНИЯ С FOTORA.RU
+        // ============================================================
+        // Фото загружены на fotora.ru, прямые ссылки на изображения.
+        // При клике фото открывается в модальном окне прямо на сайте.
+        // ============================================================
+
         const files = [
-            { name: 'Сертификат «Урок цифры»',            thumb: 'https://i127.fastpic.org/thumb/2026/0619/a1/_b2701ef4ad09c0bb8b6c223d675614a1.jpeg', link: 'https://fastpic.org/view/127/2026/0619/_b2701ef4ad09c0bb8b6c223d675614a1.jpg.html', size: '1,1 МБ', year: '2024', icon: '💻' },
-            { name: 'Сертификат SQL-Island',              thumb: 'https://i127.fastpic.org/thumb/2026/0619/ac/_04137a990ae11941c65f6177c1e2bcac.jpeg', link: 'https://fastpic.org/view/127/2026/0619/_04137a990ae11941c65f6177c1e2bcac.jpg.html', size: '0,3 МБ', year: '2024', icon: '💾' },
-            { name: 'Сертификат Stepik',                  thumb: 'https://i127.fastpic.org/thumb/2026/0619/6a/_a72631b9bcad999203ab85679e93666a.jpeg', link: 'https://fastpic.org/view/127/2026/0619/_a72631b9bcad999203ab85679e93666a.jpg.html', size: '1,2 МБ', year: '2024', icon: '📚' },
-            { name: 'Безопасность электронных данных (БЭД)', thumb: 'https://i127.fastpic.org/thumb/2026/0619/1b/_4a05e6ba89d77fd07a251640f0752e1b.jpeg', link: 'https://fastpic.org/view/127/2026/0619/_4a05e6ba89d77fd07a251640f0752e1b.jpg.html', size: '0,5 МБ', year: '2022', icon: '🔒' },
-            { name: 'Сертификат «Траектория будущего»',   thumb: 'https://i127.fastpic.org/thumb/2026/0619/1b/_fff507da3459a601f637cbf687277f1b.jpeg', link: 'https://fastpic.org/view/127/2026/0619/_fff507da3459a601f637cbf687277f1b.jpg.html', size: '2,0 МБ', year: '2022', icon: '🚀' },
-            { name: 'Грамота «Культурный марафон»',       thumb: 'https://i127.fastpic.org/thumb/2026/0619/51/_a456f05aaf574c502e72ccdbc0137d51.jpeg', link: 'https://fastpic.org/view/127/2026/0619/_a456f05aaf574c502e72ccdbc0137d51.jpg.html', size: '0,4 МБ', year: '2022', icon: '🎭' },
-            { name: 'Диплом «Мой колледж — Моя профессия»', thumb: 'https://i127.fastpic.org/thumb/2026/0619/a9/_a59f7aa65509a2107316a728dc2da6a9.jpeg', link: 'https://fastpic.org/view/127/2026/0619/_a59f7aa65509a2107316a728dc2da6a9.jpg.html', size: '0,8 МБ', year: '2022', icon: '🏆' },
-            { name: 'Сертификат «Доступная среда»',       thumb: 'https://i127.fastpic.org/thumb/2026/0619/85/_2d856a4ccd18204dbc49d13461e0a885.jpeg', link: 'https://fastpic.org/view/127/2026/0619/_2d856a4ccd18204dbc49d13461e0a885.jpg.html', size: '0,9 МБ', year: '2022', icon: '🌱' },
-            { name: 'Сертификат «Правовой диктант»',      thumb: 'https://i127.fastpic.org/thumb/2026/0619/55/_fc5a2a890e799f7348bbfc9d528a0455.jpeg', link: 'https://fastpic.org/view/127/2026/0619/_fc5a2a890e799f7348bbfc9d528a0455.jpg.html', size: '0,4 МБ', year: '2022', icon: '⚖️' },
-            { name: 'Диплом участника «Диктант Победы – 2023»', thumb: 'https://i127.fastpic.org/thumb/2026/0619/3b/_1a37b3dc989ec4628c6c9de3391f153b.jpeg', link: 'https://fastpic.org/view/127/2026/0619/_1a37b3dc989ec4628c6c9de3391f153b.jpg.html', size: '0,5 МБ', year: '2023', icon: '🎖️' },
-            { name: 'Диплом участника «Диктант Победы – 2024»', thumb: 'https://i127.fastpic.org/thumb/2026/0619/f4/_fe6db4240c8fd877aaeb99261e3a89f4.jpeg', link: 'https://fastpic.org/view/127/2026/0619/_fe6db4240c8fd877aaeb99261e3a89f4.jpg.html', size: '0,8 МБ', year: '2024', icon: '🎖️' }
+            { name: 'Сертификат «Урок цифры»',               file: 'https://s.fotora.ru/417eb2a066f85f38.jpeg', size: '1,1 МБ', year: '2024', icon: '💻' },
+            { name: 'Сертификат SQL-Island',                 file: 'https://s.fotora.ru/b79adaf26f8f8ab0.jpeg', size: '0,3 МБ', year: '2024', icon: '💾' },
+            { name: 'Сертификат Stepik',                     file: 'https://s.fotora.ru/9715f7ee47072dbb.jpeg', size: '1,2 МБ', year: '2024', icon: '📚' },
+            { name: 'Безопасность электронных данных (БЭД)', file: 'https://s.fotora.ru/b3c9cfbee725c27d.jpeg', size: '0,5 МБ', year: '2022', icon: '🔒' },
+            { name: 'Сертификат «Траектория будущего»',      file: 'https://s.fotora.ru/48bc6e253c58452e.jpeg', size: '2,0 МБ', year: '2022', icon: '🚀' },
+            { name: 'Грамота «Культурный марафон»',          file: 'https://s.fotora.ru/9c814e7cfbf5048d.jpeg', size: '0,4 МБ', year: '2022', icon: '🎭' },
+            { name: 'Диплом «Мой колледж — Моя профессия»',  file: 'https://s.fotora.ru/b7d8d157f1e2bf2c.jpeg', size: '0,8 МБ', year: '2022', icon: '🏆' },
+            { name: 'Сертификат «Доступная среда»',          file: 'https://s.fotora.ru/95d65b0cd54b235b.jpeg', size: '0,9 МБ', year: '2022', icon: '🌱' },
+            { name: 'Сертификат «Правовой диктант»',         file: 'https://s.fotora.ru/7e889e082343510e.jpeg', size: '0,4 МБ', year: '2022', icon: '⚖️' },
+            { name: 'Диплом «Диктант Победы – 2023»',        file: 'https://s.fotora.ru/aa8dae8f0c162f81.jpeg', size: '0,5 МБ', year: '2023', icon: '🎖️' },
+            { name: 'Диплом «Диктант Победы – 2024»',        file: 'https://s.fotora.ru/a2cf4d360b0cfb9d.jpeg', size: '0,8 МБ', year: '2024', icon: '🎖️' }
         ];
 
         const colorThemes = [
@@ -178,11 +206,13 @@
             { bg: 'from-rose-600/20 to-orange-600/10', border: 'border-rose-500/30', iconBg: 'bg-rose-500/20', iconColor: 'text-rose-400', badge: 'bg-rose-500/20 text-rose-300' },
         ];
 
-        // ===== ОТРИСОВКА =====
+        let currentIndex = 0;
+
+        // ===== ОТРИСОВКА КАРТОЧЕК =====
         function buildCard(file, i) {
             const theme = colorThemes[i % colorThemes.length];
             return `
-            <a href="${file.link}" target="_blank" rel="noopener noreferrer" class="block achievement-card bg-gradient-to-br ${theme.bg} backdrop-blur-sm rounded-2xl p-6 border ${theme.border} group outline-none">
+            <div class="achievement-card bg-gradient-to-br ${theme.bg} backdrop-blur-sm rounded-2xl p-6 border ${theme.border} cursor-pointer group" onclick="openAchievement(${i})">
                 <div class="flex items-start justify-between mb-4">
                     <div class="w-12 h-12 ${theme.iconBg} rounded-xl flex items-center justify-center text-2xl">${file.icon}</div>
                     <span class="${theme.badge} text-xs font-semibold px-3 py-1 rounded-full backdrop-blur-sm">${file.year}</span>
@@ -196,17 +226,62 @@
                     <span class="${theme.iconColor} text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">Открыть →</span>
                 </div>
                 <div class="mt-4 h-40 rounded-xl bg-gray-900/60 overflow-hidden flex items-center justify-center border border-white/5 relative">
-                    <img src="${file.thumb}" alt="${file.name}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" onerror="this.parentElement.innerHTML='<span class=\\'text-4xl\\'>${file.icon}</span>'">
+                    <img src="${file.file}" alt="${file.name}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'flex flex-col items-center gap-2 text-center px-3\\'><span class=\\'text-4xl\\'>${file.icon}</span><span class=\\'text-xs text-gray-500\\'>Не удалось загрузить</span></div>'">
                     <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <svg class="w-10 h-10 text-white drop-shadow-md" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        <svg class="w-10 h-10 text-white drop-shadow-md" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                     </div>
                 </div>
-            </a>`;
+            </div>`;
         }
 
         function renderAchievements() {
             document.getElementById('achievementsGrid').innerHTML = files.map((file, i) => buildCard(file, i)).join('');
         }
+
+        // ===== МОДАЛЬНОЕ ОКНО (ПРОСМОТР ФОТО) =====
+        function openAchievement(index) {
+            currentIndex = index;
+            const file = files[index];
+            const modal = document.getElementById('modal');
+            const image = document.getElementById('modalImage');
+            const loading = document.getElementById('modalLoading');
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            image.style.display = 'none';
+            loading.style.display = 'block';
+
+            image.onload = () => {
+                loading.style.display = 'none';
+                image.style.display = 'block';
+            };
+            image.onerror = () => {
+                loading.innerHTML = '<span class="text-red-400 text-center">Изображение не загрузилось.<br><a class="underline" target="_blank" href="' + file.file + '">Открыть в новой вкладке</a></span>';
+            };
+            image.src = file.file;
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+            document.getElementById('modalImage').src = '';
+            document.getElementById('modalImage').style.display = 'none';
+            document.getElementById('modalLoading').style.display = 'block';
+            document.getElementById('modalLoading').innerHTML = 'Загрузка...';
+        }
+
+        function navigate(dir) {
+            currentIndex = (currentIndex + dir + files.length) % files.length;
+            openAchievement(currentIndex);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('modal').classList.contains('active')) return;
+            if (e.key === 'Escape') closeModal();
+            if (e.key === 'ArrowLeft') navigate(-1);
+            if (e.key === 'ArrowRight') navigate(1);
+        });
 
         // ===== СТАРТ =====
         renderAchievements();
